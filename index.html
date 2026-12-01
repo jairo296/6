@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="search" method="get" action="{{ url_for('index') }}">
+  <input type="search" name="q" value="{{ consulta }}" placeholder="Buscar por título, autor o género" aria-label="Buscar">
+  <button class="btn" type="submit">Buscar</button>
+  {% if consulta %}<a class="btn btn-ghost" href="{{ url_for('index') }}">Limpiar</a>{% endif %}
+</form>
+
+{% if libros %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Título</th><th>Autor</th><th>Género</th><th>Estado</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for l in libros %}
+    <tr>
+      <td class="titulo">{{ l.titulo }}</td>
+      <td>{{ l.autor }}</td>
+      <td>{{ l.genero }}</td>
+      <td><span class="estado estado-{{ l.estado|lower }}">{{ l.estado }}</span></td>
+      <td class="acciones">
+        <a class="btn btn-small" href="{{ url_for('editar', libro_id=l.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('eliminar', libro_id=l.id) }}"
+              onsubmit="return confirm('¿Eliminar «{{ l.titulo|e }}»?');">
+          <button class="btn btn-small btn-danger" type="submit">Eliminar</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="conteo">{{ libros|length }} libro{{ '' if libros|length == 1 else 's' }}{% if consulta %} encontrados{% endif %}</p>
+{% elif consulta %}
+  <p class="vacio">No hay libros que coincidan con «{{ consulta }}». Prueba con otro título, autor o género.</p>
+{% else %}
+  <p class="vacio">Tu biblioteca está vacía. <a href="{{ url_for('agregar') }}">Agrega tu primer libro.</a></p>
+{% endif %}
+{% endblock %}
